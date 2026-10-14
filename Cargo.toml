@@ -1,0 +1,29 @@
+[package]
+name = "fWASM"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT"
+description = "An iced-style WebAssembly binary decoder and encoder"
+readme = "README.md"
+documentation = "https://docs.rs/fWASM"
+repository = "https://github.com/valeria-org/fWASM"
+homepage = "https://github.com/valeria-org/fWASM"
+publish = ["crates-io"]
+keywords = ["wasm", "webassembly", "decoder", "encoder", "disassembler"]
+categories = ["parser-implementations", "development-tools::debugging"]
+include = [
+    "/src/**", "/tests/**", "/examples/**",
+    "/Cargo.toml", "/Cargo.lock", "/README.md", "/CHANGELOG.md", "/LICENSE",
+]
+
+[dependencies]
+wasmparser = { version = "0.254.2", default-features = false, features = ["std", "validate", "features", "simd", "prefer-btree-collections"] }
+wasm-encoder = { version = "0.254.2", default-features = false, features = ["std", "wasmparser"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "deny"
+
+[package.metadata.docs.rs]
+all-features = true

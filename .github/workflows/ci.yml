@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.os }} / Rust ${{ matrix.toolchain }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        toolchain: [stable]
+        include:
+          - os: ubuntu-latest
+            toolchain: '1.85.0'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install Rust
+        run: rustup toolchain install ${{ matrix.toolchain }} --profile minimal --component rustfmt --component clippy
+      - name: Test
+        run: cargo +${{ matrix.toolchain }} test --locked
+      - name: Check examples
+        run: cargo +${{ matrix.toolchain }} check --locked --examples
+      - name: Clippy
+        if: matrix.toolchain == 'stable'
+        run: cargo +${{ matrix.toolchain }} clippy --locked --all-targets -- -D warnings
+      - name: Formatting
+        if: matrix.toolchain == 'stable' && matrix.os == 'ubuntu-latest'
+        run: cargo fmt --check
+      - name: Documentation
+        if: matrix.toolchain == 'stable' && matrix.os == 'ubuntu-latest'
+        run: cargo rustdoc --locked --lib -- -D warnings
+      - name: Package
+        if: matrix.toolchain == 'stable' && matrix.os == 'ubuntu-latest'
+        run: cargo publish --dry-run --locked
