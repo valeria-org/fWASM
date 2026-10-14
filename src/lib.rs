@@ -6,6 +6,7 @@ pub mod code;
 pub mod decoder;
 pub mod encoder;
 pub mod error;
+pub mod format;
 pub mod instruction;
 pub mod module;
 pub mod operand;
@@ -16,6 +17,7 @@ pub use decoder::{
 };
 pub use encoder::{Encoder, EncoderOptions, encode};
 pub use error::{EncodeError, WasmDecodeError};
+pub use format::{FmtFormatter, Formatter, FormatterOptions, format_to_string};
 pub use instruction::Instruction;
 pub use module::*;
 pub use operand::{OpKind, Operand};

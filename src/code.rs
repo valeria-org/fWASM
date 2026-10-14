@@ -65,6 +65,9 @@ macro_rules! define_codes {
             pub const fn as_str(self) -> &'static str {
                 match self { Self::Invalid => "INVALID", $(Self::$op => stringify!($op),)* }
             }
+            pub(crate) const fn visitor_name(self) -> &'static str {
+                match self { Self::Invalid => "visit_invalid", $(Self::$op => stringify!($visit),)* }
+            }
         }
         impl Code {
             pub const INVALID: Self = Self::Invalid;

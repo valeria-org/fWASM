@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1 — 2026-10-14
+
+- Add WAT-style instruction formatting through `Display`, `FmtFormatter`, and
+  `format_to_string`, including typed operands and invalid byte ranges.
+- Show readable instructions and nested control-flow indentation in the
+  disassembly example.
+
 ## 0.1.0 — 2026-10-14
 
 Initial release.

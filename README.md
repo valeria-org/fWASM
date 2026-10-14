@@ -95,8 +95,36 @@ Memory64 comes from module declarations and parsing features. Branch operands
 remain label depths; calls retain function/type/table indices. IP is metadata
 and wraps as a `u64`. Changing IP does not relocate these operands.
 Variable-size instruction data can borrow the original buffer, so
-`Instruction<'a>` is cloneable and is not a `Copy` value. No text formatter
-layer is provided.
+`Instruction<'a>` is cloneable and is not a `Copy` value.
+
+## Format instructions
+
+`Instruction` implements `Display` with readable WAT-style names and operands:
+
+```rust
+use fWASM::{Decoder, DecoderOptions, format_to_string};
+
+let instruction = Decoder::new(&[0x41, 0x2a], DecoderOptions::NONE).decode();
+assert_eq!(instruction.to_string(), "i32.const 42");
+assert_eq!(format_to_string(&instruction), "i32.const 42");
+```
+
+`FmtFormatter` implements `Formatter` and writes directly to any
+`std::fmt::Write` sink. Set `formatter.options_mut().uppercase_mnemonics` to
+uppercase instruction names. Formatting reflects edited operands and leaves
+the decoded instruction unchanged.
+
+The formatter prints numeric indices and branch depths, block signatures,
+branch-table targets followed by the default target, and structured exception
+and continuation clauses. Memory arguments omit default memory zero, offset
+zero, and natural alignment; explicit `align=` values are byte alignments.
+Floating-point text preserves signed zero and NaN payloads, and SIMD constants
+use four hexadecimal `i32x4` lanes. Invalid instructions print `.invalid`
+followed by any consumed bytes.
+
+The `disasm` example prints file offsets and indents nested control flow.
+This is instruction disassembly; formatting does not resolve module symbols
+or produce a complete WAT module.
 
 ## Encode instructions and modules
 
@@ -150,7 +178,7 @@ let module = WasmModule::parse(&bytes)?;
 for function in module.functions().iter().filter(|f| !f.is_imported()) {
     for instruction in module.decoder(function.index)?.try_iter() {
         let instruction = instruction?;
-        println!("{:08x} {:?}", instruction.ip(), instruction.opcode());
+        println!("{:08x} {instruction}", instruction.ip());
     }
 }
 # Ok::<(), Box<dyn std::error::Error>>(())
